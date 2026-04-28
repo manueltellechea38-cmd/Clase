@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ciclos en JavaScript · Material de clase</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  /* ── Reset & base ──────────────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:       #0f0f0f;
+    --bg2:      #181818;
+    --bg3:      #222222;
+    --border:   #2e2e2e;
+    --text:     #e8e8e4;
+    --muted:    #888880;
+    --faint:    #444440;
+
+    --purple:   #a78bfa;
+    --purple-d: #7c3aed;
+    --teal:     #2dd4bf;
+    --teal-d:   #0d9488;
+    --green:    #86efac;
+    --green-d:  #16a34a;
+    --amber:    #fbbf24;
+    --amber-d:  #d97706;
+    --red:      #f87171;
+    --red-d:    #dc2626;
+    --blue:     #60a5fa;
+    --blue-d:   #2563eb;
+
+    --kw:   #c084fc;
+    --fn:   #60a5fa;
+    --str:  #86efac;
+    --num:  #fbbf24;
+    --cm:   #6b7280;
+
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+
+    --r: 10px;
+    --r-lg: 16px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Layout ─────────────────────────────────────────────────────────── */
+  .page { max-width: 860px; margin: 0 auto; padding: 0 24px 80px; }
+
+  /* ── Hero ───────────────────────────────────────────────────────────── */
+  .hero {
+    padding: 72px 0 56px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; left: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(124,58,237,.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .12em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .hero-eyebrow::before { content: ''; width: 28px; height: 1px; background: var(--faint); }
+  .hero h1 {
+    font-family: var(--font-head);
+    font-size: clamp(38px, 7vw, 62px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -.03em;
+    color: #fff;
+    margin-bottom: 14px;
+  }
+  .hero h1 span { color: var(--purple); }
+  .hero-sub {
+    font-size: 16px;
+    color: var(--muted);
+    font-weight: 300;
+    margin-bottom: 28px;
+    max-width: 500px;
+  }
+  .hero-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    letter-spacing: .04em;
+  }
+  .pill.purple { border-color: var(--purple-d); color: var(--purple); background: rgba(124,58,237,.08); }
+  .pill.teal   { border-color: var(--teal-d);   color: var(--teal);   background: rgba(13,148,136,.08); }
+  .pill.green  { border-color: var(--green-d);  color: var(--green);  background: rgba(22,163,74,.08);  }
+
+  /* ── Nav ────────────────────────────────────────────────────────────── */
+  .nav-wrap {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(15,15,15,.9);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    margin: 0 -24px;
+    padding: 0 24px;
+  }
+  .nav {
+    display: flex; gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 8px 0;
+  }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav-btn {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .04em;
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: none;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color .15s, background .15s;
+  }
+  .nav-btn:hover { color: var(--text); background: var(--bg3); }
+  .nav-btn.active { color: #fff; background: var(--bg3); }
+
+  /* ── Sections ───────────────────────────────────────────────────────── */
+  .section { padding: 52px 0 0; }
+  .section-header {
+    display: flex; align-items: baseline; gap: 14px;
+    margin-bottom: 28px;
+  }
+  .section-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--faint);
+    padding-top: 3px;
+  }
+  .section-title {
+    font-family: var(--font-head);
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -.02em;
+    color: #fff;
+  }
+  .section-title .accent { }
+
+  /* ── Plan table ─────────────────────────────────────────────────────── */
+  .plan-table { width: 100%; border-collapse: collapse; }
+  .plan-table th {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: left;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .plan-table td {
+    padding: 14px;
+    vertical-align: top;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .plan-table tr:last-child td { border-bottom: none; }
+  .plan-table tr:hover td { background: var(--bg2); }
+  .time-cell {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--purple);
+    white-space: nowrap;
+    width: 72px;
+  }
+  .activity-cell { font-weight: 500; width: 160px; color: #fff; }
+  .desc-cell { color: var(--muted); line-height: 1.6; }
+  .plan-wrap {
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    background: var(--bg2);
+  }
+
+  /* ── Concept grid ───────────────────────────────────────────────────── */
+  .concept-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0; }
+  @media (max-width: 560px) { .concept-grid { grid-template-columns: 1fr; } }
+  .concept-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 16px 18px;
+  }
+  .concept-label {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .concept-text { font-size: 13px; color: var(--text); line-height: 1.6; }
+
+  /* ── Code block ─────────────────────────────────────────────────────── */
+  .code-wrap {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    overflow: hidden;
+    margin: 16px 0;
+  }
+  .code-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: .08em;
+    color: var(--muted);
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg3);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .code-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .code-dot.r { background: #ff5f57; }
+  .code-dot.y { background: #febc2e; }
+  .code-dot.g { background: #28c840; }
+  pre {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.75;
+    padding: 18px 20px;
+    overflow-x: auto;
+    tab-size: 2;
+  }
+  .kw  { color: var(--kw); }
+  .fn  { color: var(--fn); }
+  .str { color: var(--str); }
+  .num { color: var(--num); }
+  .cm  { color: var(--cm); font-style: italic; }
+
+  /* ── Tip / warn ─────────────────────────────────────────────────────── */
+  .tip, .warn {
+    border-radius: var(--r);
+    padding: 13px 16px;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 16px 0;
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .tip  { background: rgba(96,165,250,.08); border-left: 3px solid var(--blue); color: #93c5fd; }
+  .warn { background: rgba(251,191,36,.07); border-left: 3px solid var(--amber); color: #fcd34d; }
+  .tip-icon, .warn-icon { font-size: 14px; margin-top: 1px; flex-shrink: 0; }
+
+  /* ── Parts table ────────────────────────────────────────────────────── */
+  .parts-table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+  .parts-table th {
+    font-family: var(--font-mono);
+    font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--muted); text-align: left;
+    padding: 8px 14px; border-bottom: 1px solid var(--border);
+  }
+  .parts-table td {
+    padding: 12px 14px; border-bottom: 1px solid var(--border);
+    font-size: 13px; vertical-align: top;
+  }
+  .parts-table tr:last-child td { border-bottom: none; }
+  .parts-table .part-name { font-weight: 500; color: var(--amber); font-family: var(--font-mono); font-size: 12px; }
+  .parts-table .part-code { font-family: var(--font-mono); font-size: 12px; color: var(--fn); }
+  .parts-table .part-desc { color: var(--muted); }
+  .parts-wrap { border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; background: var(--bg2); }
+
+  /* ── Comparison ─────────────────────────────────────────────────────── */
+  .comp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0; }
+  @media (max-width: 600px) { .comp-grid { grid-template-columns: 1fr; } }
+  .comp-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 20px;
+  }
+  .comp-card-name {
+    font-family: var(--font-head);
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    letter-spacing: -.01em;
+  }
+  .comp-card.purple .comp-card-name { color: var(--purple); }
+  .comp-card.teal   .comp-card-name { color: var(--teal); }
+  .comp-card.green  .comp-card-name { color: var(--green); }
+  .comp-row { display: flex; flex-direction: column; gap: 8px; }
+  .comp-item { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .comp-item strong { color: var(--text); display: block; font-size: 11px; font-family: var(--font-mono); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 2px; }
+
+  .rule-table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+  .rule-table td { padding: 13px 16px; font-size: 13px; border-bottom: 1px solid var(--border); }
+  .rule-table tr:last-child td { border-bottom: none; }
+  .rule-table .rule-q { color: var(--muted); }
+  .rule-table .rule-a { font-family: var(--font-mono); font-size: 12px; white-space: nowrap; }
+  .rule-table .rule-a.purple { color: var(--purple); }
+  .rule-table .rule-a.teal   { color: var(--teal); }
+  .rule-table .rule-a.green  { color: var(--green); }
+  .rule-wrap { border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; background: var(--bg2); }
+
+  /* ── Exercises ──────────────────────────────────────────────────────── */
+  .ex-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 22px 24px;
+    margin-bottom: 16px;
+    transition: border-color .2s;
+  }
+  .ex-card:hover { border-color: var(--faint); }
+  .ex-badges { display: flex; gap: 6px; margin-bottom: 12px; }
+  .badge {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: .06em;
+    padding: 3px 9px;
+    border-radius: 100px;
+    border: 1px solid;
+  }
+  .badge.green  { border-color: rgba(134,239,172,.3); color: var(--green); background: rgba(22,163,74,.1); }
+  .badge.amber  { border-color: rgba(251,191,36,.3);  color: var(--amber); background: rgba(217,119,6,.1); }
+  .badge.red    { border-color: rgba(248,113,113,.3); color: var(--red);   background: rgba(220,38,38,.1); }
+  .badge.blue   { border-color: rgba(96,165,250,.3);  color: var(--blue);  background: rgba(37,99,235,.1); }
+  .ex-title {
+    font-family: var(--font-head);
+    font-size: 18px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 8px;
+    letter-spacing: -.01em;
+  }
+  .ex-desc { font-size: 14px; color: var(--muted); line-height: 1.65; margin-bottom: 16px; }
+  .sol-toggle {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .06em;
+    color: var(--muted);
+    background: none;
+    border: 1px solid var(--border);
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: color .15s, border-color .15s, background .15s;
+  }
+  .sol-toggle:hover { color: var(--text); border-color: var(--faint); background: var(--bg3); }
+  .sol-body { display: none; margin-top: 16px; }
+  .sol-body.open { display: block; }
+
+  /* ── Kahoot ─────────────────────────────────────────────────────────── */
+  .kq-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 22px 24px;
+    margin-bottom: 16px;
+  }
+  .kq-meta {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: .1em;
+    color: var(--faint);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .kq-text {
+    font-size: 15px;
+    font-weight: 500;
+    color: #fff;
+    margin-bottom: 16px;
+    line-height: 1.55;
+  }
+  .kq-code {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin: 8px 0 14px;
+    display: block;
+    color: var(--text);
+    line-height: 1.7;
+  }
+  .kq-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (max-width: 500px) { .kq-opts { grid-template-columns: 1fr; } }
+  .kq-opt {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+    font-size: 13px;
+    color: var(--text);
+    background: none;
+    text-align: left;
+    font-family: var(--font-body);
+  }
+  .kq-opt:hover { border-color: var(--faint); background: var(--bg3); }
+  .kq-opt.correct { border-color: var(--green-d); background: rgba(22,163,74,.12); color: var(--green); }
+  .kq-opt.wrong   { border-color: var(--red-d);   background: rgba(220,38,38,.1);  color: var(--red); }
+  .kq-opt:disabled { cursor: default; }
+  .opt-letter {
+    width: 24px; height: 24px;
+    border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+  .opt-letter.a { background: #e63f4f; color: white; }
+  .opt-letter.b { background: #1b8ce3; color: white; }
+  .opt-letter.c { background: #f0a428; color: white; }
+  .opt-letter.d { background: #26a34e; color: white; }
+  .kq-explain {
+    display: none;
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--muted);
+    background: var(--bg3);
+    border-radius: 6px;
+    padding: 10px 14px;
+    line-height: 1.6;
+    border-left: 3px solid var(--green-d);
+  }
+  .kq-explain.show { display: block; }
+
+  /* ── HR / divider ───────────────────────────────────────────────────── */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 52px 0 0; }
+
+  /* ── Print ──────────────────────────────────────────────────────────── */
+  @media print {
+    :root {
+      --bg: #fff; --bg2: #f7f7f7; --bg3: #eeeeee;
+      --border: #ddd; --text: #111; --muted: #555;
+      --faint: #aaa;
+      --kw: #6d28d9; --fn: #1d4ed8; --str: #15803d;
+      --num: #b45309; --cm: #6b7280;
+    }
+    .hero::before { display: none; }
+    .nav-wrap { display: none; }
+    body { font-size: 13px; }
+    .hero h1 { font-size: 36px; }
+    .section { padding: 36px 0 0; }
+    .ex-card { break-inside: avoid; }
+    .kq-card { break-inside: avoid; }
+    .plan-wrap { break-inside: avoid; }
+    .sol-body { display: block !important; }
+    .sol-toggle { display: none; }
+    pre { font-size: 11px; }
+  }
+
+  /* ── Animations ─────────────────────────────────────────────────────── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .hero > * { animation: fadeUp .5s ease both; }
+  .hero-eyebrow { animation-delay: .05s; }
+  .hero h1      { animation-delay: .12s; }
+  .hero-sub     { animation-delay: .2s; }
+  .hero-pills   { animation-delay: .28s; }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- ── HERO ────────────────────────────────────────────────────────── -->
+  <header class="hero">
+    <p class="hero-eyebrow">JavaScript · Estructuras de control · Clase práctica</p>
+    <h1>Ciclos en<br><span>JavaScript</span></h1>
+    <p class="hero-sub">Material — while, do while y for.</p>
+    <div class="hero-pills">
+      <span class="pill purple">while</span>
+      <span class="pill teal">do while</span>
+      <span class="pill green">for</span>
+      <span class="pill">Plan de clase</span>
+      <span class="pill">4 ejercicios</span>
+      <span class="pill">Kahoot</span>
+    </div>
+  </header>
+
+  <!-- ── NAV ─────────────────────────────────────────────────────────── -->
+  <div class="nav-wrap">
+    <nav class="nav">
+      <button class="nav-btn active" onclick="scrollTo('plan')">Plan</button>
+      <button class="nav-btn" onclick="scrollTo('while')">while</button>
+      <button class="nav-btn" onclick="scrollTo('dowhile')">do while</button>
+      <button class="nav-btn" onclick="scrollTo('for')">for</button>
+      <button class="nav-btn" onclick="scrollTo('comparar')">Comparación</button>
+      <button class="nav-btn" onclick="scrollTo('ejercicios')">Ejercicios</button>
+    </nav>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════ -->
+  <!-- 1. PLAN DE CLASE                                                   -->
+  <!-- ══════════════════════════════════════════════════════════════════ -->
+  <section id="plan" class="section">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <h2 class="section-title">Plan de clase</h2>
+    </div>
+    <div class="plan-wrap">
+      <table class="plan-table">
+        <thead>
+          <tr>
+            <th>Tiempo</th>
+            <th>Actividad</th>
+            <th>Descripción</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="time-cell">...</td>
+            <td class="activity-cell">Introducción</td>
+            <td class="desc-cell">Pregunta disparadora: ¿cómo imprimirías los números del 1 al 100 sin escribir 100 líneas de código? Conectar con la idea de repetición controlada.</td>
+          </tr>
+          <tr>
+            <td class="time-cell">...</td>
+            <td class="activity-cell">Ciclo while</td>
+            <td class="desc-cell">Sintaxis, condición de corte, riesgo de bucle infinito. Demostración en consola del navegador.</td>
+          </tr>
+          <tr>
+            <td class="time-cell">...</td>
+            <td class="activity-cell">Ciclo do while</td>
+            <td class="desc-cell">Diferencia clave con while: siempre ejecuta al menos una vez. Ejemplo con validación de usuario.</td>
+          </tr>
+          <tr>
+            <td class="time-cell">...</td>
+            <td class="activity-cell">Ciclo for</td>
+            <td class="desc-cell">Las tres partes: inicialización, condición, actualización.</td>
+          </tr>
+          <tr>
+            <td class="time-cell">...</td>
+            <td class="activity-cell">Comparación</td>
+            <td class="desc-cell">Tabla resumen y regla práctica para elegir el ciclo correcto según el problema.</td>
+          </tr>
+          <tr>
+            <td class="time-cell">...</td>
+            <td class="activity-cell">Ejercicios</td>
+            <td class="desc-cell">2 ejercicios básico para resolver solos o en parejas.</td>
+          </tr>
+          <tr>
+            <td class="time-cell">...</td>
+            <td class="activity-cell">Kahoot</td>
+            <td class="desc-cell">8 preguntas interactivas para repasar y consolidar. Genera competencia.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ══════════════════════════════════════════════════════════════════ -->
+  <!-- 2. WHILE                                                           -->
+  <!-- ══════════════════════════════════════════════════════════════════ -->
+  <section id="while" class="section">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <h2 class="section-title" style="color: var(--purple)">Ciclo while</h2>
+    </div>
+
+    <p style="color:var(--muted);margin-bottom:16px;font-size:14px;line-height:1.7">El ciclo <code style="font-family:var(--font-mono);color:var(--purple);font-size:13px">while</code> repite un bloque de código <strong style="color:var(--text)">mientras</strong> una condición sea verdadera. Primero evalúa la condición — si es falsa desde el inicio, el bloque <em>nunca</em> se ejecuta.</p>
+
+    <div class="concept-grid">
+      <div class="concept-card">
+        <div class="concept-label">Cuándo usarlo</div>
+        <div class="concept-text">Cuando no sabés de antemano cuántas veces va a repetirse el bloque de código.</div>
+      </div>
+      <div class="concept-card">
+        <div class="concept-label">Riesgo principal</div>
+        <div class="concept-text">Si la condición nunca se vuelve falsa → <strong>bucle infinito</strong>. Siempre modificá la variable dentro del ciclo.</div>
+      </div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-label">
+        <span class="code-dot r"></span><span class="code-dot y"></span><span class="code-dot g"></span>
+        &nbsp;sintaxis
+      </div>
+      <pre><span class="kw">while</span> (condición) {
+  <span class="cm">// código que se repite</span>
+}</pre>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-label">
+        <span class="code-dot r"></span><span class="code-dot y"></span><span class="code-dot g"></span>
+        &nbsp;ejemplo — contar del 1 al 5
+      </div>
+      <pre><span class="kw">let</span> i = <span class="num">1</span>;
+
+<span class="kw">while</span> (i &lt;= <span class="num">5</span>) {
+  console.<span class="fn">log</span>(<span class="str">"Número: "</span> + i);
+  i++;
+}
+<span class="cm">// Imprime: Número: 1, Número: 2, ..., Número: 5</span></pre>
+    </div>
+
+
+
+
+
+
+  <!-- ══════════════════════════════════════════════════════════════════ -->
+  <!-- 3. DO WHILE                                                        -->
+  <!-- ══════════════════════════════════════════════════════════════════ -->
+  <section id="dowhile" class="section">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <h2 class="section-title" style="color: var(--teal)">Ciclo do while</h2>
+    </div>
+
+    <p style="color:var(--muted);margin-bottom:16px;font-size:14px;line-height:1.7">El ciclo <code style="font-family:var(--font-mono);color:var(--teal);font-size:13px">do while</code> es igual al while pero con una diferencia clave: <strong style="color:var(--text)">siempre ejecuta el bloque al menos una vez</strong>, porque evalúa la condición al final.</p>
+
+    <div class="concept-grid">
+      <div class="concept-card">
+        <div class="concept-label">Cuándo usarlo</div>
+        <div class="concept-text">Cuando necesitás que el código corra sí o sí una vez antes de verificar. Ideal para pedir datos al usuario o mostrar un menú.</div>
+      </div>
+      <div class="concept-card">
+        <div class="concept-label">Diferencia con while</div>
+        <div class="concept-text">El <code style="font-family:var(--font-mono);font-size:12px">while</code> puede ejecutarse 0 veces. El <code style="font-family:var(--font-mono);font-size:12px">do while</code> siempre ejecuta mínimo 1 vez sin importar la condición.</div>
+      </div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-label">
+        <span class="code-dot r"></span><span class="code-dot y"></span><span class="code-dot g"></span>
+        &nbsp;sintaxis
+      </div>
+      <pre><span class="kw">do</span> {
+  <span class="cm">// código que se ejecuta al menos 1 vez</span>
+} <span class="kw">while</span> (condición);</pre>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-label">
+        <span class="code-dot r"></span><span class="code-dot y"></span><span class="code-dot g"></span>
+        &nbsp;ejemplo — pedir número positivo
+      </div>
+      <pre><span class="kw">let</span> numero;
+
+<span class="kw">do</span> {
+  numero = <span class="fn">parseInt</span>(<span class="fn">prompt</span>(<span class="str">"Ingresá un número positivo:"</span>));
+} <span class="kw">while</span> (numero &lt;= <span class="num">0</span>);
+
+console.<span class="fn">log</span>(<span class="str">"Número válido: "</span> + numero);</pre>
+    </div>
+
+
+
+  <!-- ══════════════════════════════════════════════════════════════════ -->
+  <!-- 4. FOR                                                             -->
+  <!-- ══════════════════════════════════════════════════════════════════ -->
+  <section id="for" class="section">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <h2 class="section-title" style="color: var(--green)">Ciclo for</h2>
+    </div>
+
+    <p style="color:var(--muted);margin-bottom:16px;font-size:14px;line-height:1.7">El ciclo <code style="font-family:var(--font-mono);color:var(--green);font-size:13px">for</code> es el más usado cuando sabés de antemano cuántas veces querés repetir algo. Tiene <strong style="color:var(--text)">tres partes</strong> dentro del paréntesis separadas por punto y coma.</p>
+
+    <div class="code-wrap">
+      <div class="code-label">
+        <span class="code-dot r"></span><span class="code-dot y"></span><span class="code-dot g"></span>
+        &nbsp;sintaxis
+      </div>
+      <pre><span class="kw">for</span> (inicialización; condición; actualización) {
+  <span class="cm">// código que se repite</span>
+}</pre>
+    </div>
+
+    <div class="parts-wrap" style="margin:16px 0">
+      <table class="parts-table">
+        <thead><tr><th>Parte</th><th>Ejemplo</th><th>Descripción</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="part-name">Inicialización</td>
+            <td class="part-code">let i = 0</td>
+            <td class="part-desc">Se ejecuta una sola vez al comienzo del ciclo.</td>
+          </tr>
+          <tr>
+            <td class="part-name">Condición</td>
+            <td class="part-code">i &lt; 5</td>
+            <td class="part-desc">Se evalúa antes de cada vuelta. Si es falsa, el ciclo termina.</td>
+          </tr>
+          <tr>
+            <td class="part-name">Actualización</td>
+            <td class="part-code">i++</td>
+            <td class="part-desc">Se ejecuta al final de cada vuelta, justo antes de volver a evaluar la condición.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-label">
+        <span class="code-dot r"></span><span class="code-dot y"></span><span class="code-dot g"></span>
+        &nbsp;ejemplo — contar del 0 al 4
+      </div>
+      <pre><span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">0</span>; i &lt; <span class="num">5</span>; i++) {
+  console.<span class="fn">log</span>(<span class="str">"Número: "</span> + i);
+}
+<span class="cm">// Imprime: Número: 0, 1, 2, 3, 4</span></pre>
+    </div>
+
+
+
+    <div class="code-wrap">
+      <div class="code-label">
+        <span class="code-dot r"></span><span class="code-dot y"></span><span class="code-dot g"></span>
+        &nbsp;ejemplo — for con paso de 2
+      </div>
+      <pre><span class="cm">// Imprimir solo números pares del 0 al 10</span>
+<span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">0</span>; i &lt;= <span class="num">10</span>; i += <span class="num">2</span>) {
+  console.<span class="fn">log</span>(i);
+}
+<span class="cm">// Imprime: 0, 2, 4, 6, 8, 10</span></pre>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ══════════════════════════════════════════════════════════════════ -->
+  <!-- 5. COMPARACIÓN                                                     -->
+  <!-- ══════════════════════════════════════════════════════════════════ -->
+  <section id="comparar" class="section">
+    <div class="section-header">
+      <span class="section-num">05</span>
+      <h2 class="section-title">Comparación</h2>
+    </div>
+
+    <p style="color:var(--muted);margin-bottom:20px;font-size:14px;line-height:1.7">Los tres ciclos hacen lo mismo (repetir código) pero difieren en cuándo evalúan la condición y cuánto control manual necesitás.</p>
+
+    <div class="comp-grid">
+      <div class="comp-card purple">
+        <div class="comp-card-name">while</div>
+        <div class="comp-row">
+          <div class="comp-item"><strong>Evalúa condición</strong>Al inicio — antes de ejecutar el bloque.</div>
+          <div class="comp-item"><strong>Mínimo de veces</strong>Puede ejecutarse 0 veces.</div>
+          <div class="comp-item"><strong>Uso típico</strong>Cuando no sabés cuántas iteraciones necesitás.</div>
+        </div>
+      </div>
+      <div class="comp-card teal">
+        <div class="comp-card-name">do while</div>
+        <div class="comp-row">
+          <div class="comp-item"><strong>Evalúa condición</strong>Al final — después de ejecutar el bloque.</div>
+          <div class="comp-item"><strong>Mínimo de veces</strong>Siempre ejecuta al menos 1 vez.</div>
+          <div class="comp-item"><strong>Uso típico</strong>Pedir datos al usuario, mostrar menús.</div>
+        </div>
+      </div>
+      <div class="comp-card green">
+        <div class="comp-card-name">for</div>
+        <div class="comp-row">
+          <div class="comp-item"><strong>Evalúa condición</strong>Al inicio — antes de ejecutar el bloque.</div>
+          <div class="comp-item"><strong>Mínimo de veces</strong>Puede ejecutarse 0 veces.</div>
+          <div class="comp-item"><strong>Uso típico</strong>Cuando sabés cuántas vueltas necesitás o recorrés.</div>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="font-family:var(--font-head);font-size:18px;font-weight:600;color:#fff;margin:28px 0 12px;letter-spacing:-.01em">Regla práctica</h3>
+    <div class="rule-wrap">
+      <table class="rule-table">
+        <tr>
+          <td class="rule-q">¿Sabés exactamente cuántas veces se repite?</td>
+          <td class="rule-a green">→ for</td>
+        </tr>
+        <tr>
+          <td class="rule-q">¿No sabés cuántas veces, pero puede ser cero?</td>
+          <td class="rule-a purple">→ while</td>
+        </tr>
+        <tr>
+          <td class="rule-q">¿Necesitás ejecutar al menos una vez sí o sí?</td>
+          <td class="rule-a teal">→ do while</td>
+        </tr>
+      </table>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ══════════════════════════════════════════════════════════════════ -->
+  <!-- 6. EJERCICIOS                                                      -->
+  <!-- ══════════════════════════════════════════════════════════════════ -->
+  <section id="ejercicios" class="section">
+    <div class="section-header">
+      <span class="section-num">06</span>
+      <h2 class="section-title">Ejercicios</h2>
+    </div>
+    <p style="color:var(--muted);margin-bottom:20px;font-size:14px">Ejercicios para resolver en clase.</p>
+
+    <!-- Ejercicio 1 -->
+    <div class="ex-card">
+      <div class="ex-badges">
+        <span class="badge green">Básico</span>
+        <span class="badge blue">while</span>
+      </div>
+      <div class="ex-title">1. Cuenta regresiva</div>
+      <div class="ex-desc">Usá un ciclo <code style="font-family:var(--font-mono);font-size:12px;color:var(--purple)">while</code> para imprimir en consola los números del 10 al 1 (de mayor a menor), y al final imprimir <code style="font-family:var(--font-mono);font-size:12px;color:var(--str)">"¡Despegue!"</code>.</div>
+      <button class="sol-toggle" onclick="toggleSol(this)">▶ Ver solución</button>
+      <div class="sol-body">
+        <div class="code-wrap">
+          <div class="code-label"><span class="code-dot r"></span><span class="code-dot y"></span><span class="code-dot g"></span>&nbsp;solución</div>
+          <pre><span class="kw">let</span> i = <span class="num">10</span>;
+
+<span class="kw">while</span> (i >= <span class="num">1</span>) {
+  console.<span class="fn">log</span>(i);
+  i--;
+}
+
+console.<span class="fn">log</span>(<span class="str">"¡Despegue!"</span>);</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ejercicio 2 -->
+    <div class="ex-card">
+      <div class="ex-badges">
+        <span class="badge green">Básico</span>
+        <span class="badge blue">for</span>
+      </div>
+      <div class="ex-title">2. Tabla de multiplicar</div>
+      <div class="ex-desc">Definí un número como variable (podés usar <code style="font-family:var(--font-mono);font-size:12px;color:var(--fn)">prompt</code> o asignarlo directamente) y mostrá su tabla de multiplicar del 1 al 10 usando un ciclo <code style="font-family:var(--font-mono);font-size:12px;color:var(--green)">for</code>.</div>
+      <button class="sol-toggle" onclick="toggleSol(this)">▶ Ver solución</button>
+      <div class="sol-body">
+        <div class="code-wrap">
+          <div class="code-label"><span class="code-dot r"></span><span class="code-dot y"></span><span class="code-dot g"></span>&nbsp;solución</div>
+          <pre><span class="kw">const</span> numero = <span class="num">7</span>;  
+
+<span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">1</span>; i &lt;= <span class="num">10</span>; i++) {
+  console.<span class="fn">log</span>(numero + <span class="str">" x "</span> + i + <span class="str">" = "</span> + (numero * i));
+} // 7 x 1 = 7, 7 x 2 = 14..., 7 x 10 = 70</pre>
+        </div>
+      </div>
+    </div>
+
+
+
+  <!-- ══════════════════════════════════════════════════════════════════ -->
+  <!-- 7. KAHOOT                                                          -->
+  <!-- ══════════════════════════════════════════════════════════════════ -->
+  <section id="kahoot" class="section">
+    <div class="section-header">
+      <span class="section-num">07</span>
+      <h2 class="section-title">Kahoot</h2>
+    </div>
+    <p style="color:var(--muted);margin-bottom:8px;font-size:14px">8 preguntas de repaso. Hacé clic en una opción para ver si es correcta y leer la explicación.</p>
+    <p style="color:var(--faint);font-size:12px;font-family:var(--font-mono);margin-bottom:24px">Tiempo sugerido por pregunta: 20–30 segundos en el Kahoot real.</p>
+    <div id="kahoot-container"></div>
+  </section>
+
+  <!-- ── Footer ────────────────────────────────────────────────────── -->
+  <footer style="margin-top:64px;padding:24px 0;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+    <span style="font-family:var(--font-mono);font-size:11px;color:var(--faint)">Ciclos en JavaScript · Material de clase</span>
+    <span style="font-family:var(--font-mono);font-size:11px;color:var(--faint)">Preparado para Manuel</span>
+  </footer>
+
+</div><!-- /page -->
+
+<script>
+  // ── Navigation ──────────────────────────────────────────────────────
+  function scrollTo(id) {
+    document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  const sections = ['plan','while','dowhile','for','comparar','ejercicios','kahoot'];
+  const navBtns  = document.querySelectorAll('.nav-btn');
+
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const idx = sections.indexOf(e.target.id);
+        navBtns.forEach((b,i) => b.classList.toggle('active', i === idx));
+      }
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+
+  sections.forEach(id => { const el = document.getElementById(id); if (el) io.observe(el); });
+
+  // ── Solutions toggle ─────────────────────────────────────────────────
+  function toggleSol(btn) {
+    const body = btn.nextElementSibling;
+    body.classList.toggle('open');
+    btn.textContent = body.classList.contains('open') ? '▼ Ocultar solución' : '▶ Ver solución';
+  }
+
+  // ── Kahoot ───────────────────────────────────────────────────────────
+  const kahoots = [
+    {
+      q: "¿Cuántas veces ejecuta el bloque este código?",
+      code: "let x = 10;\nwhile (x < 5) { x++; }",
+      opts: ["0 veces","5 veces","10 veces","Infinitas veces"],
+      correct: 0,
+      explain: "La condición x &lt; 5 es falsa desde el inicio (x vale 10), por eso el while nunca ejecuta el bloque."
+    },
+    {
+      q: "¿Cuál es la diferencia principal entre while y do while?",
+      opts: ["while es más rápido","do while siempre ejecuta el bloque al menos 1 vez","while usa punto y coma al final","No hay ninguna diferencia"],
+      correct: 1,
+      explain: "El do while evalúa la condición al final, por eso el bloque siempre corre mínimo una vez aunque la condición sea falsa desde el inicio."
+    },
+    {
+      q: "En un ciclo for, ¿cuántas veces se ejecuta la inicialización?",
+      code: "for (let i = 0; i < 3; i++) { ... }",
+      opts: ["3 veces","0 veces","1 sola vez","Al inicio de cada vuelta"],
+      correct: 2,
+      explain: "La inicialización (let i = 0) se ejecuta una única vez al comienzo del ciclo for, antes de todo."
+    },
+    {
+      q: "¿Qué imprime este código?",
+      code: "for (let i = 0; i < 3; i++) {\n  console.log(i);\n}",
+      opts: ["1, 2, 3","0, 1, 2","0, 1, 2, 3","1, 2"],
+      correct: 1,
+      explain: "El ciclo empieza en i=0 y se detiene cuando i llega a 3 (condición i &lt; 3 se vuelve falsa). Imprime 0, 1 y 2."
+    },
+    {
+      q: "¿Cuál ciclo usarías para pedir la contraseña al usuario y repetirlo hasta que sea correcta?",
+      opts: ["for","while","do while","Cualquiera sirve igual"],
+      correct: 2,
+      explain: "El do while es ideal porque necesitás mostrar el campo de contraseña al menos una vez antes de verificar si es correcta."
+    },
+    {
+      q: "¿Qué problema tiene este código?",
+      code: "let i = 1;\nwhile (i > 0) {\n  console.log(i);\n  i++;\n}",
+      opts: ["Sintaxis incorrecta","Nunca se ejecuta","Es un bucle infinito","Imprime solo una vez"],
+      correct: 2,
+      explain: "i empieza en 1 y solo aumenta con i++, por lo que i &gt; 0 siempre es verdadero. El ciclo nunca termina → bucle infinito."
+    },
+    {
+      q: "¿Cuál es la forma correcta de recorrer el array [10, 20, 30] con for?",
+      opts: ["for (let i = 1; i <= arr.length; i++)","for (let i = 0; i < arr.length; i++)","for (let i = 0; i <= arr.length; i++)","for (let i = arr.length; i > 0; i--)"],
+      correct: 1,
+      explain: "Los arrays empiezan en índice 0. La condición correcta es i &lt; arr.length para no intentar acceder a arr[3], que no existe."
+    },
+    {
+      q: "¿Cuántas vueltas hace este ciclo?",
+      code: "for (let i = 0; i < 10; i += 2) { ... }",
+      opts: ["10 vueltas","5 vueltas","2 vueltas","4 vueltas"],
+      correct: 1,
+      explain: "i toma los valores 0, 2, 4, 6, 8 — cinco valores antes de que i llegue a 10 y la condición se vuelva falsa."
+    },
+  ];
+
+  const letters = ['a','b','c','d'];
+
+  function buildKahoot() {
+    const c = document.getElementById('kahoot-container');
+    kahoots.forEach((k, qi) => {
+      const card = document.createElement('div');
+      card.className = 'kq-card';
+      const codeHtml = k.code
+        ? `<code class="kq-code">${k.code.replace(/\n/g,'<br>')}</code>`
+        : '';
+      const optsHtml = k.opts.map((o,i) =>
+        `<button class="kq-opt" onclick="pick(this,${qi},${i})">
+          <span class="opt-letter ${letters[i]}">${letters[i].toUpperCase()}</span>${o}
+        </button>`
+      ).join('');
+      card.innerHTML = `
+        <div class="kq-meta">Pregunta ${qi+1} de ${kahoots.length} &nbsp;·&nbsp; 20-30 seg</div>
+        <div class="kq-text">${k.q}</div>
+        ${codeHtml}
+        <div class="kq-opts">${optsHtml}</div>
+        <div class="kq-explain" id="exp-${qi}">${k.explain}</div>
+      `;
+      c.appendChild(card);
+    });
+  }
+
+  function pick(el, qi, chosen) {
+    const opts = el.parentElement.querySelectorAll('.kq-opt');
+    opts.forEach((o, i) => {
+      o.disabled = true;
+      if (i === kahoots[qi].correct) o.classList.add('correct');
+      else if (i === chosen) o.classList.add('wrong');
+    });
+    document.getElementById('exp-' + qi).classList.add('show');
+  }
+
+  buildKahoot();
+</script>
+</body>
+</html>
